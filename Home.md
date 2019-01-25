@@ -159,10 +159,10 @@ render() {
 
 ## Redirect
 The Redirect component can also be used to change the URL of a Router. The Redirect changes the Router's path *whenever it is rendered*, so keep in mind the placement of your Redirects in order to avoid infinite redirect loops.
-```
+```jsx
 <Redirect to="/home"/>
 ```
 By default, Redirect components yield 1/30 of a second before the URL is changed. This interval can be modified through the `delay` property
-```
+```jsx
 <Redirect to="/nowhere" delay={1}/>
 ```
