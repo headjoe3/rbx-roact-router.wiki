@@ -72,7 +72,7 @@ A route renders a single static component when the router's URL resolves to the 
 ```jsx
 <Route path='/path/to/route' component={MyComponent}/>
 ```
-Unless the `exact` propertyis assigned, all sub paths will be caught by the route. For example:
+Unless the `exact` property is assigned, all sub paths will be caught by the route. For example:
 
 ```jsx
 <Route path='/' component={MyComponent}/>
@@ -89,6 +89,14 @@ will catch all routes that begin with '/'. If you only want the literal path "/"
     </Switch>
 </Router>
 ```
+
+The Route component must either have a `component` property (a component class of type `Roact.Component<RoactRouter.RouteComponentProps>`), or a `render` function, which returns a single static component. The `render` function takes in the RouteComponentProps as a parameter
+```jsx
+<Route path="/" render={(props: RoactRouter.RouteComponentProps) => (
+    <MyComponent someCallback={() => props.router.redirect("/someURL")}/>
+)}/>
+```
+
 ## Route Component Props
 Components that are wrapped by a Route are given a special props, which are defined by the Router that the component is nested in. With the typescript definitions, these components have the type `RoactRouter.RouteComponentProps`
 
