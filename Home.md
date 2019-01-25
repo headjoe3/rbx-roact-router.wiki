@@ -1,7 +1,9 @@
 # Roact Router Basics
 Roact Router is a module that provides routing components for Roact based off of React Training's [React Router](https://reacttraining.com/react-router/)
 
+
 ## Router
+
 (Full API: https://github.com/headjoe3/rbx-roact-router/wiki/Router)
 
 The Router component is a path-based browsing space that holds a set of routes, which are conditionally visible based on matching paths.
@@ -18,7 +20,7 @@ The router can route to a single URL at a time, and the Route components update 
 
 The default router path is `'/'`
 
-#### Caching
+#### Caching:
 A router can optionally cache inactive routes. If `caching` is enabled, inactive routes _will not be reconciled_, and will simply appear in a frame with `Visible` set to `false`. This means that rendered components will not re-mount every time the router redirects to a new route, and Instances will not be created or destroyed excessively.
 ```jsx
 <Router caching={true}>
@@ -52,6 +54,16 @@ A switch prevents multiple routes from being active at the same time. You can us
 ```
 The last route acts as a default path, since all Router URLs will match `'/'`
 
+Because Lua tables do not retain the order of string keys, you can use the `priority` property of routes to set the switch priority for named routes. The routes with the lowest `priority` property will be checked first when resolving the Router's URL.
+```jsx
+<Switch>
+    <Router caching={true}>
+        <Route priority={0} Key="Menu1" exact={true} path='/' component={Menu1}/>
+        <Route priority={1} Key="Menu2" path='/menu2' component={Menu2}/>
+    </Router>
+</Switch>
+```
+
 ## Route
 (Full API: https://github.com/headjoe3/rbx-roact-router/wiki/Route)
 
@@ -77,3 +89,60 @@ will catch all routes that begin with '/'. If you only want the literal path "/"
     </Switch>
 </Router>
 ```
+## Route Component Props
+Components that are wrapped by a Route are given a special props, which are defined by the Router that the component is nested in. With the typescript definitions, these components have the type `RoactRouter.RouteComponentProps`
+```ts
+class MyComponent extends Roact.Component<RoactRouter.RouteComponentProps> {
+     ...
+```
+```jsx
+<Route path='/path' component={MyComponent}/>
+```
+
+The RouteComponentProps can also be accessed by non-Route components which are nested inside of a router using the `withRouter(wrappedComponent)` function.
+```ts
+class WrappedComponent extends Roact.Component<RoactRouter.RouteComponentProps> {
+     ...
+}
+export const MyComponent = RoactRouter.withRouter(WrappedComponent)
+```
+```jsx
+<Router>
+     <MyComponent/>
+</Router>
+```
+
+
+#### match:
+The `match` prop gives information about the URL that was used to match the current active route.
+```jsx
+render() {
+    const textToDisplay = (
+        "Matched URL '" + this.props.match.url + "'\n" +
+        "Displaying information for user '" + this.props.match.params.user + "'"
+    )
+    return (
+        <textlabel Text={textToDisplay} Size={new UDim2(0, 100, 0, 100)}/>
+    )
+}
+```
+* `props.match.path` - The path pattern (defined in the Route's props) that was used to match the active route
+* `props.match.url` - The matched portion of the URL
+* `props.match.isExact` - True iff the entire URL was matched (no trailing characters)
+* `props.match.params` - An object of string route parameters passed in through the route
+
+#### router:
+The `router` prop contains the essential information and callbacks for controlling the Router that a component is nested in.
+```jsx
+render() {
+    return (
+        <textbutton Text="Go to Menu 2" Size={new UDim2(0, 100, 0, 50)} Event={{
+            MouseButton1Click: () => {
+                this.props.router.redirect("/menu2")
+            }
+        }}/>
+    )
+}
+```
+* `props.router.redirect(url: string, delay?: number)` - Redirects the Router to a new URL. If a `delay` parameter is provided, the router will spawn a new thread that redirects after the provided duration, as long as the Router is not redirected again in that interval.
+* `props.router.location` - The current URL of the Router component.
