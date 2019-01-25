@@ -21,7 +21,7 @@ The router can route to a single URL at a time, and the Route components update 
 The default router path is `'/'`
 
 #### Caching:
-A router can optionally cache inactive routes. If `caching` is enabled, inactive routes _will not be reconciled_, and will simply appear in a frame with `Visible` set to `false`. This means that rendered components will not re-mount every time the router redirects to a new route, and Instances will not be created or destroyed excessively.
+A router can optionally cache inactive routes. If `caching` is enabled, inactive routes will keep their elements, but _will not be reconciled_, and will simply appear in a frame with `Visible` set to `false`. This means that rendered components will not re-mount every time the router redirects to a new route, and Instances will not be created or destroyed excessively. This is ideal for having high-performance menus that are rapidly switched.
 ```jsx
 <Router caching={true}>
     <Route Key="Menu1" exact={true} path='/' component={Menu1}/>
